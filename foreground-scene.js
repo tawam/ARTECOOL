@@ -12,6 +12,7 @@ const route=[
   ['#artistas',[.56,.32,220],[.5,.8,215]],
   ['.closing',[.6,.35,230],[.62,.7,200]]
 ];
+const spotlightIndex=route.findIndex(([selector])=>selector==='#outras-formas');
 export function createForegroundScene(root) {
   const canvas=root.querySelector('canvas');
   let mobile=innerWidth<=760;
@@ -135,8 +136,18 @@ export function createForegroundScene(root) {
     renderer.setSize(width,height,false);selectTarget();
   }
   function pose() {
-    const timeline=clamp(progress,0,shapeStops.length-1),from=Math.floor(timeline),to=Math.min(from+1,shapeStops.length-1),mix=smooth(timeline-from);
-    const phase=THREE.MathUtils.lerp(shapeStops[from],shapeStops[to],mix),elastic=clamp(velocity*.075,-.16,.18);
+    const timeline=clamp(progress,0,shapeStops.length-1);
+    const from=Math.floor(timeline),to=Math.min(from+1,shapeStops.length-1);
+    let firstShape=shapeStops[from],nextShape=shapeStops[to],mix=smooth(timeline-from);
+    if(mobile&&from===spotlightIndex){
+      // The single mobile piece traces all three silhouettes inside the spotlight.
+      // Phase 3 wraps to the same disc used at the next section's entrance.
+      const morph=(timeline-from)*3;
+      firstShape=Math.min(2,Math.floor(morph));
+      nextShape=firstShape+1;
+      mix=smooth(morph-firstShape);
+    }
+    const phase=THREE.MathUtils.lerp(firstShape,nextShape,mix),elastic=clamp(velocity*.075,-.16,.18);
     formPhase=phase*(1-dockBlend);
     pieces.forEach((mesh,i)=>{
       const reveal=i===0?1:mobile?0:Math.max(0,companionPop[i-1].value);
@@ -156,7 +167,7 @@ export function createForegroundScene(root) {
         mesh.rotation.y=angleMix(mesh.rotation.y,.28+Math.sin(clock*.32)*.26,dockBlend);
         mesh.rotation.z=angleMix(mesh.rotation.z,Math.sin(clock*.18)*.1,dockBlend);
       }
-      saved.copy(palette[(shapeStops[from]+i)%3]).lerp(palette[(shapeStops[to]+i)%3],mix).lerp(palette[0],dockBlend);mesh.material.color.copy(saved);
+      saved.copy(palette[(firstShape+i)%3]).lerp(palette[(nextShape+i)%3],mix).lerp(palette[0],dockBlend);mesh.material.color.copy(saved);
     });
     currentOverlap=overlapAt(actor.x,actor.y,actor.size);
     const nextClearance=currentOverlap<1;
