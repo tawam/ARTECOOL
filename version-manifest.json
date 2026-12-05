@@ -1,18 +1,18 @@
 {
-  "version": "1.16.0",
-  "release": "17_v1.16_ARTECOOL",
-  "createdAt": "2026-11-13T23:11:05.799Z",
+  "version": "1.17.0",
+  "release": "18_v1.17_ARTECOOL",
+  "createdAt": "2026-12-05T12:38:43.969Z",
   "status": "Prepared locally; publication tracked separately",
   "files": [
     {
       "file": "index.html",
-      "bytes": 34816,
-      "sha256": "dbbc788d033a8760b59ca921c7028e90ecd9975af0c8a0c69e1e9df78effedcf"
+      "bytes": 32882,
+      "sha256": "42cb1d7684c7a95b120122202118a261166880e7e81ab9af017fa357dd668f5f"
     },
     {
       "file": "styles.css",
-      "bytes": 30702,
-      "sha256": "593a9ead66f24c06645f2fe14873efad6083db76606534598a5d4073d58641f3"
+      "bytes": 30252,
+      "sha256": "24420e8e26dab7816f31a383b0e46eff3e510c66ea86378d53d4c742a25429bf"
     },
     {
       "file": "app.js",
@@ -36,8 +36,8 @@
     },
     {
       "file": "plastic-loader.js",
-      "bytes": 1995,
-      "sha256": "71141c388a0204d6d34ed8d19e87640d34f5a07d473ab51f97f8bc2ed84c9fef"
+      "bytes": 2034,
+      "sha256": "9c4374fcf84e946e38a7ef21769d0a0c50c220c5ee30cdd459df87029b9ac4e7"
     },
     {
       "file": "plastic-scene.js",
@@ -46,8 +46,8 @@
     },
     {
       "file": "foreground-scene.js",
-      "bytes": 15456,
-      "sha256": "504d1f6037a2d26a7e56fc285067290b9a1e8a7c9f9606cec095fbc81ae137e2"
+      "bytes": 16272,
+      "sha256": "c5ff653b3f8ac71c852b92308d5e9f7ee41e9c68f616c0bb27f6530a81623764"
     },
     {
       "file": "favicon.svg",

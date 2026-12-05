@@ -2,7 +2,7 @@ import * as THREE from './assets/vendor/three/three.module.js';
 import {sculpt,knead} from './plastic-scene.js?v=1.6';
 const clamp=(n,a=0,b=1)=>Math.max(a,Math.min(b,n));
 const smooth=n=>n*n*(3-2*n);
-const shapeStops=[0,1,2,0,0,1,2,0];
+const shapeStops=[0,1,2,0,0,2,0];
 const angleMix=(from,to,amount)=>from+Math.atan2(Math.sin(to-from),Math.cos(to-from))*amount;
 const route=[
   ['.morph-story',[.56,.62,190],[.55,.8,210]],
@@ -10,7 +10,6 @@ const route=[
   ['#programacao',[.52,.25,185],[.51,.78,185]],
   ['#outras-formas',[.73,.44,400],[.76,.54,350]],
   ['#artistas',[.56,.32,220],[.5,.8,215]],
-  ['#informacoes',[.48,.64,180],[.47,.82,180]],
   ['.closing',[.6,.35,230],[.62,.7,200]]
 ];
 export function createForegroundScene(root) {
@@ -31,8 +30,9 @@ export function createForegroundScene(root) {
   };
   const pieces=[makePiece(0)],lastSculpt=[];
   const sections=route.map(([selector,from,to])=>({element:document.querySelector(selector),selector,from,to}));
+  if(sections.some(section=>!section.element))throw new Error('Missing required 3D route section');
   const footerSection={element:document.querySelector('.footer-top'),selector:'footer',from:[.5,.5,84],to:[.5,.5,84]};
-  const protectedElements=[...document.querySelectorAll('main h1,main h2,main h3,main h4,main p,main li,main figcaption,main a,main button,main summary,main img,footer p,footer a,footer button,footer img,footer svg,.footer-bottom,.session-date,.session-time,.opera-date,.hero-meta,.artist-photo,.axis-tabs,.artist-filters,.mosaic,.urban-neighborhoods,.urban-trio,.resident-dj,.territory-links,.plastic-controls')].filter(el=>!el.classList.contains('sr-only'));
+  const protectedElements=[...document.querySelectorAll('main h1,main h2,main h3,main h4,main p,main li,main figcaption,main a,main button,main img,footer p,footer a,footer button,footer img,footer svg,.footer-bottom,.session-date,.session-time,.opera-date,.hero-meta,.artist-photo,.axis-tabs,.artist-filters,.mosaic,.urban-neighborhoods,.urban-trio,.resident-dj,.territory-links,.plastic-controls')].filter(el=>!el.classList.contains('sr-only'));
   const actor={x:0,y:0,size:0,vx:0,vy:0,vs:0,ax:0,ay:0,as:0};
   const guide={x:0,y:0,size:0};
   const companionPop=[{value:0,velocity:0},{value:0,velocity:0}];
@@ -88,7 +88,7 @@ export function createForegroundScene(root) {
       const control=document.querySelector('.plastic-footer-toggle').getBoundingClientRect();
       const right=control.right+half+18,left=control.left-half-18;
       x=right<width-half-6?right:left;y=control.top+control.height*.5-header;
-      candidates=[[x,y],[x===right?left:right,y],...[.2,.35,.5,.65,.8].map(px=>[rect.left+rect.width*px,rect.top+rect.height*.5-header])];
+      candidates=[[x,y],[x===right?left:right,y],...[.2,.35,.5,.65,.8].map(px=>[rect.left+rect.width*px,rect.top+rect.height*.5-header]),...[-1,1].map(side=>[control.left+control.width*.5,control.top+control.height*.5-header+side*(control.height*.5+half+12)])];
     }else candidates=[[x,y],[width-half-12,y],[half+12,y]];
     if(mobile&&landmark!=='footer'){
       for(let row=0;row<27;row++)for(const px of [.62,.7,.78,.86,.93])candidates.push([px*width,(.055+row*.034)*height]);
@@ -108,6 +108,14 @@ export function createForegroundScene(root) {
     choose();
     if(mobile&&!isSpotlight&&landmark!=='footer'&&overlapAt(target.x,target.y,size)>0){
       size=28*clamp(width/390,.82,1.08);half=clearanceHalf(size);best=Infinity;choose();
+    }
+    // Narrow desktop layouts need smaller clear-space candidates around dense content.
+    if(!mobile&&!isSpotlight&&landmark!=='footer'&&overlapAt(target.x,target.y,size)>0){
+      for(const ratio of [.8,.65,.5]){
+        size=THREE.MathUtils.lerp(chosen.from[2],chosen.to[2],t)*.5*Math.min(1,width/1200)*ratio;
+        half=clearanceHalf(size);best=Infinity;choose();
+        if(overlapAt(target.x,target.y,size)<1)break;
+      }
     }
     anchorId=nextAnchor;
     // Section-relative choreography survives changes to content height, pinning
